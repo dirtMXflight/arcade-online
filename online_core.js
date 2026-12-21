@@ -1,5 +1,5 @@
 /* ======================================================================
-   Shared online layer (online_core.js), core version 1.1
+   Shared online layer (online_core.js), core version 1.2
    Used by Sky Spangled (v16 and later) and Dust Devil MX (v9 and later).
    Source of truth: https://github.com/dirtMXflight/arcade-online
    ----------------------------------------------------------------------
@@ -712,7 +712,9 @@ function renderOnline(keepInputs) {
       '<p class="small">Waiting for approval. The code works for ' + left + ' more minute' + (left === 1 ? '' : 's') + '.</p>' + B('olBack', 'Cancel', 'ghost', 'Stop waiting');
   } else if (olView === 'pilot') {
     const boards = myBoards();
+    // Play now comes first: a new rider lands here after claiming a name, and kids shouldn't have to hunt for Back at the bottom
     h = '<div class="olname">' + escapeHtml(me.name) + '</div>' +
+      B('olPlay', tx('playBtn', 'Play now'), 'olplay', tx('playTip', 'Start ' + t.Playing.toLowerCase() + '. Your race times go on the Everyone leaderboard')) +
       '<div class="olsec">Your boards</div><ul class="oldev">' + boards.map(b => '<li>' + escapeHtml(b.name) + (b.public ? ' <i>(everyone can see)</i>' :
         ' <button class="rbtn" data-leave="' + escapeHtml(b.id) + '" type="button" data-tip="Leave this board and remove your times from it">Leave</button>') + '</li>').join('') + '</ul>' +
       B('olJoinB', 'Join a special board', 'ghost', 'Have a code from your family or friends? Join their private board') +
@@ -741,6 +743,8 @@ function renderOnline(keepInputs) {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   const go = v => () => { olView = v; olMsg = ''; renderOnline(); };
   on('olClose', () => { if (OL.status === 'offline' || hasPilot() || olView !== 'welcome') { $('online').hidden = true; stopPairPoll(); olStatusLine(); } });
+  // Play now: close this screen and press the menu's Start button (the same as tapping Start race)
+  on('olPlay', () => { $('online').hidden = true; stopPairPoll(); olStatusLine(); const s = $('start'); if (s) s.click(); });
   on('olPriv', () => { $('privacy').hidden = false; });
   ['pkT', 'pkA', 'pkN', 'pkNum'].forEach(id => { const s = $(id); if (s) s.onchange = () => { pick.t = $('pkT').value; pick.a = $('pkA').value; pick.n = $('pkN').value; pick.num = $('pkNum').value; $('olPreview').textContent = pickName(); }; });
   on('olShuffle', () => { shufflePick(); olMsg = ''; renderOnline(); });
