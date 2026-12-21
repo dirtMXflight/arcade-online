@@ -1,5 +1,13 @@
 # online_core.js changelog
 
+## 1.2 (Dec 21, 2026): Play now, with Sky Spangled v18 and Dust Devil MX v12
+
+- **Play now is the first button on the My rider / My pilot page.** A new player lands on that page right after claiming a name and tapping "I wrote it down". Before, the only way back to the game was Back at the very bottom, under eight other buttons, which kids didn't find. Play now is a solid accent button right under the name: it closes the page and presses the menu's Start button, so the race starts with whatever map, vehicle and speed the menu shows. Times go to the Everyone board as always.
+- Back stays at the bottom, and Escape still closes the page without starting a race.
+- New optional `GAME.text` keys: `playBtn` (the label) and `playTip` (its tip). Neither game sets them.
+- Each game adds one CSS rule for spacing: `.go.olplay{margin:10px 0 4px}`.
+- No database rule change. Test: `tests/t_playnow.py WEB_URL OFFLINE_FILE` in each game (6 screen sizes, first button, on screen without scrolling, starts a race, Escape and Back unchanged, offline copy has no Play now).
+
 ## 1.1 (Dec 21, 2026): first release from this repo, with Sky Spangled v16
 
 Starts from the copy in Dust Devil MX v9 (`src/online_core.js`), with these changes:
