@@ -213,6 +213,8 @@ def main():
                 np_, nf = sum(l.startswith('PASS ') for l in lines), sum(l.startswith('FAIL ') for l in lines)
                 note = ''
                 if code:
+                    # show the end of a failing test's log right here, so CI output has the cause without downloading logs
+                    print('   ' + '\n   '.join([l for l in lines if l.startswith('FAIL ')][:10] + lines[-25:]), flush=True)
                     first = next((l for l in lines if l.startswith('FAIL ')), None) or (lines[-1] if lines else '')
                     note = first[:160] + f'  (build/logs/{t["id"]}.log)'
                 elif t.get('needs_baseline'):
