@@ -26,6 +26,8 @@ import argparse, hashlib, json, os, re, shlex, shutil, signal, socket, subproces
 KIT = os.path.dirname(os.path.abspath(__file__))
 ARCADE = os.path.dirname(KIT)
 MOCK_PORT, WEB_PORT = 9150, 9160
+# one check per line: 'PASS name' / 'FAIL name', or 'PASS: ...' from a game's own self-test (not 'FAILS: [...]' summaries)
+CHECK_PASS, CHECK_FAIL = re.compile(r'PASS[ :]'), re.compile(r'FAIL[ :]')
 TEST_CONFIG = """/* test copy written by arcade-online/kit/release.py: points the game at kit/mockfb.js instead of Firebase */
 window.SKY_ONLINE = { apiKey: 'test-key', projectId: 'demo-sky', siteUrl: 'https://example.github.io/%s/',
   emulator: { auth: 'http://127.0.0.1:%d', fs: 'http://127.0.0.1:%d' } };
@@ -210,12 +212,12 @@ def main():
                 t1 = time.time()
                 code, out = sh(t['cmd'].format(**q), root, env, t.get('timeout', 1800), os.path.join(build, 'logs', t['id'] + '.log'))
                 lines = out.splitlines()
-                np_, nf = sum(l.startswith('PASS ') for l in lines), sum(l.startswith('FAIL ') for l in lines)
+                np_, nf = sum(bool(CHECK_PASS.match(l)) for l in lines), sum(bool(CHECK_FAIL.match(l)) for l in lines)
                 note = ''
                 if code:
                     # show the end of a failing test's log right here, so CI output has the cause without downloading logs
-                    print('   ' + '\n   '.join([l for l in lines if l.startswith('FAIL ')][:10] + lines[-25:]), flush=True)
-                    first = next((l for l in lines if l.startswith('FAIL ')), None) or (lines[-1] if lines else '')
+                    print('   ' + '\n   '.join([l for l in lines if CHECK_FAIL.match(l)][:10] + lines[-25:]), flush=True)
+                    first = next((l for l in lines if CHECK_FAIL.match(l)), None) or (lines[-1] if lines else '')
                     note = first[:160] + f'  (build/logs/{t["id"]}.log)'
                 elif t.get('needs_baseline'):
                     note = f"{ph.get('old_ver', '?')} vs {ver}"

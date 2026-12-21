@@ -166,3 +166,11 @@ def keys_compare(ck, label, a, b, ea, eb, moved):
     first = next(((x, y) for x, y in zip(a, b) if x != y), None)
     ck(f'{label}: same path and camera ({len(a)} samples), vehicle moved', same and moved and not ea and not eb,
        f'identical={same} moved={moved} errors={ea + eb} first difference old={first[0] if first else None} new={first[1] if first else None}')
+
+
+async def shot(page, path):
+    """Debug screenshot, only when ARCADE_SHOTS=1. Off by default: a screenshot of a big phone-size page in
+    software GL can take over 30 s on a CI runner, and the checks never read the pictures."""
+    if not os.environ.get('ARCADE_SHOTS'): return
+    try: await page.screenshot(path=path, timeout=60000)
+    except Exception as e: print('   (screenshot skipped:', str(e).splitlines()[0], ')')
