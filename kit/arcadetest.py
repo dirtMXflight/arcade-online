@@ -142,10 +142,23 @@ def layout_js(selectors, pad=2, off_tol=None, skip=(), skip_same=False, skip_pai
 SEED = """(() => { let s = 1234567; Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; })()"""
 
 
-async def keys_run(pw, path, body_js, args=None):
+async def keys_run(pw, path, body_js, args=None, timeout=300, tries=2):
     """Load a build with a seeded Math.random and no live frames, then run body_js (a JS function body
     that steps update(1/60) itself and returns rows to compare). Each run gets its own browser: after
-    about 800 hand-stepped frames in software GL, the next page load in the same browser can hang."""
+    about 800 hand-stepped frames in software GL, the next page load in the same browser can hang.
+    A software-GL browser on a CI runner occasionally hangs outright, so a run that takes longer than
+    `timeout` seconds is retried once in a fresh browser. The rows are still compared exactly."""
+    import asyncio
+    for attempt in range(tries):
+        try:
+            return await asyncio.wait_for(_keys_once(pw, path, body_js, args), timeout)
+        except asyncio.TimeoutError:
+            print(f'   (keyboard run hung for {timeout} s, attempt {attempt + 1} of {tries})', flush=True)
+    raise RuntimeError(f'keyboard run hung {tries} times: {path}')
+
+
+async def _keys_once(pw, path, body_js, args):
+    import asyncio
     br = await pw.chromium.launch(executable_path=CHROME, headless=True, args=args or ARGS)
     ctx = await br.new_context(viewport={'width': 1280, 'height': 800})
     page = await ctx.new_page(); errs = []
@@ -155,8 +168,11 @@ async def keys_run(pw, path, body_js, args=None):
     await page.add_init_script(SEED)
     await page.add_init_script("window.requestAnimationFrame = () => 0;")
     await page.goto('file://' + os.path.abspath(path)); await page.wait_for_timeout(1500)
-    out = await page.evaluate("() => { if (typeof loopOn !== 'undefined') loopOn = false; " + SEED + ";\n" + body_js + "\n}")
-    await br.close()
+    try:
+        out = await page.evaluate("() => { if (typeof loopOn !== 'undefined') loopOn = false; " + SEED + ";\n" + body_js + "\n}")
+    finally:
+        try: await asyncio.wait_for(br.close(), 20)
+        except Exception: pass
     return out, errs
 
 
