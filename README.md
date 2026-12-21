@@ -5,13 +5,15 @@ The shared online layer for the dirtMXflight games: pilot names, the public Ever
 | Game | Repo | Adapter |
 |---|---|---|
 | Sky Spangled (v16 and later) | [sky-spangled](https://github.com/dirtMXflight/sky-spangled) | `src/sky_online.js` |
-| Dust Devil MX (v9 and later) | [dust-devil-mx](https://github.com/dirtMXflight/dust-devil-mx) | `src/dd_online.js` |
+| Dust Devil MX (v10 and later; v9 shipped its own 1.0 copy) | [dust-devil-mx](https://github.com/dirtMXflight/dust-devil-mx) | `src/dd_online.js` |
 
 ## How a game uses it
 
 `online_core.js` never names a game. Each game ships one adapter file that fills in a `GAME` object and calls `olInit(GAME)`. The adapter holds the game's time collections, minimum times, challenge links and ghost replays, race hooks, wording (`pilot` or `rider`), and its own self-test checks. Each game's `build.py` concatenates the game code, then `online_core.js`, then the adapter, into one HTML file. The offline file still runs with no network.
 
 Clone this repo next to the game repo, so the default path `../../arcade-online/online_core.js` (from the game's `src/`) resolves. You can also pass `--core PATH` to the game's `build.py`. The build prints the core version and a short SHA-256, and stamps both into the HTML, so you can always tell which core a release shipped with.
+
+Both games ship core 1.1 (sha256 `9486441aa4d4`) as of Sky Spangled v16 and Dust Devil MX v10.
 
 ## The rules for changing the core
 
