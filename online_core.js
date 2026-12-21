@@ -676,6 +676,9 @@ function pickerHtml() {
     sel('pkN', NAME_NOUN, pick.n, '', 'Second word') + sel('pkNum', nums, pick.num, '(no number)', 'Optional number at the end') + '</div>' +
     '<div class="olrow"><button class="rbtn" id="olShuffle" type="button" data-tip="Make a random name. Tap as often as you like">Shuffle</button></div>';
 }
+/* A game can replace any of these screen texts with its own wording (GAME.text[key]: a string of trusted
+   HTML, or a function given the current pilot). A game that sets none gets exactly the defaults below. */
+const tx = (key, def, me) => { const o = GAME.text && GAME.text[key]; return typeof o === 'function' ? o(me) : typeof o === 'string' ? o : def; };
 function renderOnline(keepInputs) {
   const el = $('olBody'), msg = olMsg ? '<p class="olmsg">' + escapeHtml(olMsg) + '</p>' : '', t = GAME.term;
   if (keepInputs && el.querySelector('input')) { const m = el.querySelector('.olmsg'); if (m) m.textContent = olMsg; else el.insertAdjacentHTML('afterbegin', msg); return; }
@@ -686,26 +689,26 @@ function renderOnline(keepInputs) {
   if (olView === 'disabled') {
     h = '<p>This copy of the game is offline only. ' + t.One + ' names, leaderboards and ghost challenges work on the web version:</p><p><b>' + escapeHtml(siteUrl()) + '</b></p>' + B('olClose', 'Back', 'ghost');
   } else if (olView === 'welcome' || olView === 'add') {
-    h = (olView === 'welcome' ? '<p>Welcome to ' + escapeHtml(GAME.name) + '! Pick a ' + t.one + ' name. It shows on the leaderboards and goes with you to any phone or computer' +
-      (GAME.alsoIn ? ', and it works in ' + escapeHtml(GAME.alsoIn) + ' too' : '') + '. It\'s made from fun words, so it never gives away who you are.</p>'
+    h = (olView === 'welcome' ? tx('welcome', '<p>Welcome to ' + escapeHtml(GAME.name) + '! Pick a ' + t.one + ' name. It shows on the leaderboards and goes with you to any phone or computer' +
+      (GAME.alsoIn ? ', and it works in ' + escapeHtml(GAME.alsoIn) + ' too' : '') + '. It\'s made from fun words, so it never gives away who you are.</p>')
       : '<p>Add another ' + t.one + ' on this device, for a brother or sister who shares it. Each ' + t.one + ' has their own name and records.</p>') +
-      pickerHtml() + '<p class="small">Once you claim a name, it\'s yours for good.' + (GAME.alsoIn ? ' Already have a name from ' + escapeHtml(GAME.alsoIn) + '? Tap I already have a name.' : '') + '</p>' +
+      pickerHtml() + '<p class="small">' + tx(olView === 'welcome' ? 'claimNote' : 'claimNoteAdd', 'Once you claim a name, it\'s yours for good.' + (GAME.alsoIn ? ' Already have a name from ' + escapeHtml(GAME.alsoIn) + '? Tap I already have a name.' : '')) + '</p>' +
       B('olClaim', 'Claim this name', '', 'Save this name as your ' + t.one + '. Nobody else can use it after this') +
-      B('olHave', 'I already have a name', 'ghost', 'Use your name from another device or game, with a pairing code or your recovery code') +
+      B('olHave', tx('haveBtn', 'I already have a name'), 'ghost', tx('haveTip', 'Use your name from another device or game, with a pairing code or your recovery code')) +
       B('olPriv', 'What we store', 'ghost', 'What the game saves, and what it never asks for') +
       (OL.status === 'offline' || olView === 'add' || (ol.pilots || []).length ? B('olClose', OL.status === 'offline' && olView === 'welcome' ? 'Play offline for now' : 'Back', 'ghost', 'You can pick a name later from My ' + t.one) : '');
   } else if (olView === 'code') {
     h = '<p>You\'re <b>' + escapeHtml(me.name) + '</b>, and you\'re on the <b>Everyone</b> leaderboard! Here is your <b>recovery code</b>:</p><div class="olcode">' + escapeHtml(me.code || '') + '</div>' +
-      '<p><b>Write it down and keep it somewhere safe.</b> It moves your ' + t.one + ' to a new phone or computer. Anyone who has it can play as you, so keep it secret, like a password.</p>' +
+      '<p><b>Write it down and keep it somewhere safe.</b> It moves your ' + t.one + ' to a new phone or computer. Anyone who has it can ' + tx('playAs', 'play') + ' as you, so keep it secret, like a password.</p>' +
       B('olDone', 'I wrote it down', '', 'Go to your ' + t.one + ' page');
   } else if (olView === 'have') {
-    h = '<p><b>Have your other device?</b> Get a pairing code here, then approve it on the device you already play on (in either game).</p>' + B('olPairStart', 'Get a pairing code', '', 'Shows a 6-letter code that works for 10 minutes') +
+    h = tx('have', '<p><b>Have your other device?</b> Get a pairing code here, then approve it on the device you already play on (in either game).</p>') + B('olPairStart', 'Get a pairing code', '', 'Shows a 6-letter code that works for 10 minutes') +
       '<p style="margin-top:18px"><b>Or type your recovery code:</b></p>' +
       '<input id="olCode" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TIGER-MAPLE-ROCKET-OCEAN-42" aria-label="Recovery code">' +
       B('olRecover', 'Use recovery code', '', 'Bring your ' + t.one + ', records and boards to this device') + B('olBack', 'Back', 'ghost', 'Go back');
   } else if (olView === 'pairwait') {
     const left = olPair ? Math.max(0, Math.round((olPair.until - Date.now()) / 60000)) : 0;
-    h = '<p>On the device you already play on, open <b>My ' + t.one + '</b> (or My pilot in Sky Spangled), tap <b>Link another device</b> and type this code:</p><div class="olcode">' + (olPair ? olPair.code : '...') + '</div>' +
+    h = tx('pairwait', '<p>On the device you already play on, open <b>My ' + t.one + '</b> (or My pilot in Sky Spangled), tap <b>Link another device</b> and type this code:</p>') + '<div class="olcode">' + (olPair ? olPair.code : '...') + '</div>' +
       '<p class="small">Waiting for approval. The code works for ' + left + ' more minute' + (left === 1 ? '' : 's') + '.</p>' + B('olBack', 'Cancel', 'ghost', 'Stop waiting');
   } else if (olView === 'pilot') {
     const boards = myBoards();
@@ -719,19 +722,19 @@ function renderOnline(keepInputs) {
       B('olNewCode', 'Get a new recovery code', 'ghost', 'Make a new code. The old one stops working') +
       B('olAdd', 'Add another ' + t.one + ' on this device', 'ghost', 'For a brother or sister who shares this device') +
       B('olPriv', 'What we store', 'ghost', 'What the game saves, and what it never asks for') +
-      B('olDel', 'Delete my ' + t.one, 'ghost danger', 'Remove this ' + t.one + ', its times and its challenges everywhere, in every game') + B('olClose', 'Back', 'ghost', 'Back to the menu');
+      B('olDel', 'Delete my ' + t.one, 'ghost danger', tx('delTip', 'Remove this ' + t.one + ', its times and its challenges everywhere, in every game')) + B('olClose', 'Back', 'ghost', 'Back to the menu');
   } else if (olView === 'joinboard') {
     h = '<p>Special boards are private leaderboards for a family or group of friends. Type the board code you were given:</p>' +
       '<input id="olFam" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Board code" aria-label="Board code">' +
       B('olJoin', 'Join board', '', 'Your times will post to this board too') + B('olBack2', 'Back', 'ghost', 'Go back');
   } else if (olView === 'showcode') {
-    h = '<p>Your recovery code:</p><div class="olcode">' + escapeHtml(me.code) + '</div><p class="small">Keep it secret. Anyone who has it can play as you.</p>' + B('olBack2', 'Back', 'ghost', 'Go back');
+    h = '<p>Your recovery code:</p><div class="olcode">' + escapeHtml(me.code) + '</div><p class="small">Keep it secret. Anyone who has it can ' + tx('playAs', 'play') + ' as you.</p>' + B('olBack2', 'Back', 'ghost', 'Go back');
   } else if (olView === 'linkdev') {
-    h = '<p>On the new device, open the game, tap <b>I already have a name</b>, then <b>Get a pairing code</b>. Type the code it shows:</p>' +
+    h = tx('linkdev', '<p>On the new device, open the game, tap <b>I already have a name</b>, then <b>Get a pairing code</b>. Type the code it shows:</p>') +
       '<input id="olPairIn" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6-letter code" aria-label="Pairing code">' +
       B('olApprove', 'Link it', '', 'The new device becomes this ' + t.one + ' too') + B('olBack2', 'Back', 'ghost', 'Go back');
   } else if (olView === 'del') {
-    h = '<p>Delete <b>' + escapeHtml(me.name) + '</b>? This removes the name, its best times on every board in every game and its challenges, from every device. It can\'t be undone.</p>' +
+    h = tx('del', '<p>Delete <b>' + escapeHtml(me.name) + '</b>? This removes the name, its best times on every board in every game and its challenges, from every device. It can\'t be undone.</p>', me) +
       B('olDelYes', 'Yes, delete my ' + t.one, 'danger', 'Delete for good') + B('olBack2', 'Keep my ' + t.one, 'ghost', 'Go back without deleting');
   }
   el.innerHTML = msg + h;
