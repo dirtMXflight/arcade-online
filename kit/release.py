@@ -210,10 +210,10 @@ def main():
                 t1 = time.time()
                 code, out = sh(t['cmd'].format(**q), root, env, t.get('timeout', 1800), os.path.join(build, 'logs', t['id'] + '.log'))
                 lines = out.splitlines()
-                np_, nf = sum(l.startswith('PASS') for l in lines), sum(l.startswith('FAIL') for l in lines)
+                np_, nf = sum(l.startswith('PASS ') for l in lines), sum(l.startswith('FAIL ') for l in lines)
                 note = ''
                 if code:
-                    first = next((l for l in lines if l.startswith('FAIL')), None) or (lines[-1] if lines else '')
+                    first = next((l for l in lines if l.startswith('FAIL ')), None) or (lines[-1] if lines else '')
                     note = first[:160] + f'  (build/logs/{t["id"]}.log)'
                 elif t.get('needs_baseline'):
                     note = f"{ph.get('old_ver', '?')} vs {ver}"
