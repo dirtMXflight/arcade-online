@@ -1,0 +1,46 @@
+# Any change here (online_core.js or the test kit) must pass BOTH games' full release checks before it
+# ships. This runs each game's kit/release.py against this commit's online_core.js and kit, using the
+# games' current main branches. It never deploys anything.
+name: both games
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: both-games-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [sky-spangled, dust-devil-mx]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: arcade-online }
+      - name: Clone sky-spangled dust-devil-mx (the same branch name when it exists, so linked changes test together; else main)
+        run: |
+          B="${{ github.head_ref || github.ref_name }}"
+          for r in sky-spangled dust-devil-mx; do
+            git clone -q https://github.com/dirtMXflight/$r.git $r
+            if git -C $r fetch -q origin "$B" 2>/dev/null; then git -C $r checkout -q FETCH_HEAD; echo "$r: branch $B"; else echo "$r: main"; fi
+          done
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install Playwright (uses the runner's Chrome)
+        run: |
+          pip install playwright pillow
+          if [ ! -x /usr/bin/google-chrome ]; then python -m playwright install --with-deps chromium; fi
+      - name: Release check against this core
+        working-directory: ${{ matrix.game }}
+        run: python3 ../arcade-online/kit/release.py --baseline origin/main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs-${{ matrix.game }}
+          path: |
+            ${{ matrix.game }}/build/logs/
+            ${{ matrix.game }}/build/release-report.md
