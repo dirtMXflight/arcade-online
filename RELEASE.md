@@ -2,13 +2,6 @@
 
 Read this first for any release. It's the whole checklist. Open `sky-spangled/docs/ONLINE-PLAYBOOK.md` only when you need the background on a specific part (database rules, phone layout, live checks).
 
-## Required in the next release of each game
-
-Zach asked for this (Dec 21, 2026). Delete each line once that game has shipped it.
-
-- [ ] **Sky Spangled:** the moderator page's "New board name" placeholder (`#admName` in `src/body.html`) uses a real family's name as its example. Replace the example with a made-up one, such as "Lake Street Racers". Check the built `index.html` no longer has the old text.
-- [ ] **Dust Devil MX:** the same fix in its `src/body.html`.
-
 ## 0. Setup (once per session, about a minute)
 
 ```sh
@@ -45,7 +38,7 @@ Paste `build/release-report.md`. Deploying is his call.
 ## 4. Deploy (after the go-ahead)
 
 1. Commit `src/`, `index.html` and any test changes on the branch, then merge to `main` and push. GitHub Pages updates in about a minute. The repo's **tests** workflow reruns the same check on `main`.
-2. Republish the offline file to the game's existing claude.ai artifact (ids are in project memory, `releases.md`). Copy it to a real path first: artifact publishing can't read symlinks. Also copy it to project files `releases/`.
+2. Republish the offline file to the game's existing claude.ai artifact (ids are in project memory, `releases.md`). Copy it to a real path first: artifact publishing can't read symlinks or files under `/tmp`. Also copy it to project files `releases/`.
 
 ## 5. Live checks
 
