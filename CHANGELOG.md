@@ -1,5 +1,11 @@
 # online_core.js changelog
 
+## Starter template (Dec 2026), no core change
+
+- **`new_game.py` and `template/`:** one command makes a new game of any type with sign-in, leaderboards, menu, saves and tests working. See NEW-GAME.md.
+- **Points leaderboards need no core change.** A points game stores 3600000 minus the points, so the core's smallest-first order puts the highest score on top. The game's own `fmt` turns it back.
+- **Test kit:** `mockfb.js` reads template games' boards from the rules file, `release.py` accepts `boards` in release.json, and `t_launchlink.py` works for games with one or two maps. Nothing changes for the existing games.
+
 ## 1.3 (Dec 22, 2026): More games, with Sky Spangled v20, Dust Devil MX v14 and Operation Bot Nap v3
 
 - **More games sits right under Play now on the My pilot / My rider / My agent page,** so players can get back to the arcade (Launch Pad) without hunting for it. It copies the menu's own `#moreGames` link: address, tip and whether it opens a new tab. A game without that link doesn't show it.

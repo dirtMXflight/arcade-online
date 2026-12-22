@@ -2,6 +2,8 @@
 
 **Releasing a game? Read [RELEASE.md](RELEASE.md).** It's one command plus a short checklist.
 
+**Starting a new game? Read [NEW-GAME.md](NEW-GAME.md).** One command makes a working, blank game of any type.
+
 The shared online layer for the dirtMXflight games: pilot names, the public Everyone board and special boards, leaderboards, device pairing and recovery codes, the offline queue, sharing, tips and the moderator page.
 
 | Game | Repo | Adapter |

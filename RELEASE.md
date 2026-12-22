@@ -16,7 +16,7 @@ Work on the branch the session names (`claude/...`), never on `main` until the d
 
 - Game code lives in the game's `src/`. Keyboard play must not change unless Zach asked for it; the keyboard test catches it.
 - `online_core.js` changes happen only in arcade-online, and only land once its **all games** check is green (GitHub Actions on the arcade-online pull request runs every game's full checks against the change).
-- Database rules (`sky-spangled/src/firestore.rules.in`) don't change unless the task needs it. If it does, **stop and tell Zach why first**. Keep `kit/mockfb.js` in step with any rule change. Operation Bot Nap's missions 1 to 12 are already allowed, so a new mission needs no change.
+- Database rules (`sky-spangled/src/firestore.rules.in`) don't change unless the task needs it. If it does, **stop and tell Zach why first**. Keep `kit/mockfb.js` in step with any rule change (games made from the template need no change there). Operation Bot Nap's missions 1 to 12 are already allowed, so a new mission needs no change.
 
 ## 2. Run the release check (one command)
 
@@ -54,7 +54,7 @@ Paste `build/release-report.md`. Deploying is his call.
 
 ## Adding a new game
 
-Copy the shape of an existing game: `src/build.py` that reads `../../arcade-online/online_core.js`, an adapter that fills in `GAME` and calls `olInit(GAME)`, a `release.json`, `tests/common.py`, and `.github/workflows/tests.yml`. The shared checks (Play now, Launch Pad links, shared red team) come from `kit/` for free; write only the game's own race, phone, tablet, online and red-team tests. Then add one entry to Launch Pad's `games.json`. Field reference: `kit/README.md`.
+Run `new_game.py`: see [NEW-GAME.md](NEW-GAME.md). Never copy an existing game's folder.
 
 ## Safety rules (always)
 

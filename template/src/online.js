@@ -60,7 +60,7 @@ $('riderSel').addEventListener('change', e => { save.cur = e.target.value; write
 function fixWords(root) {
   if (!root) return;
   const fix = t => {
-    t = t.replace('to race on the leaderboards', 'to get on the leaderboards').replace(/\brace times\b/g, 'times').replace(/, set up a race/g, '');
+    t = t.replace('to race on the leaderboards', 'to get on the leaderboards').replace(/\brace times\b/g, 'times').replace('leaderboards and challenges work', 'leaderboards work');
     return byPoints ? t.replace(/time\(s\)/g, 'score(s)').replace(/\btimes\b/g, 'scores').replace(/\bTimes\b/g, 'Scores') : t;
   };
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

@@ -12,9 +12,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 
 /* while playing */
-#hud{position:fixed;inset:0;pointer-events:none;font-size:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
-#hudL{position:absolute;left:calc(14px + var(--sl));top:calc(16px + var(--st));max-width:36vw}
-#hudC{position:absolute;left:50%;top:calc(16px + var(--st));transform:translateX(-50%);white-space:nowrap}
+/* three columns, so the left and center words can never touch. The right one is left clear for the pause button */
+#hud{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(54px,1fr);column-gap:12px;align-items:start;padding:calc(16px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl));pointer-events:none;font-size:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
+#hudL{max-width:36vw}
+#hudC{white-space:nowrap}
 #bPause,.tb{position:fixed;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,28,.5);font-weight:700;padding:0;touch-action:none}
 #bPause{width:48px;height:48px;right:calc(14px + var(--sr));top:calc(10px + var(--st))}
 .tb{display:none;width:72px;height:72px}

@@ -10,6 +10,8 @@ The tests and tools every dirtMXflight game shares. There is one copy, here. Gam
 | `t_redteam_shared.py` | Hacked-client checks on the shared paths (pilots, names, keys, links, pairing, private records, memberships, boards, config). Uses only `online_core.js`, so it runs against any game |
 | `t_playnow.py` | Play now is the first button on My pilot / My rider / My agent (core 1.2) |
 | `t_launchlink.py` | Launch Pad's `?map=` links and the More games link |
+| `t_shell.py`, `t_shell_layout.py`, `t_shell_online.py`, `t_shell_redteam.py` | Everything around the gameplay in a game made from the starter template: menu, saves, screen sizes, leaderboards and hacked clients. `shelltest.py` holds their helpers |
+| `rules_game.py` | Writes a template game's database rules. Prints them, or adds them to a rules file |
 
 ## release.json (one per game, at the repo root)
 
@@ -22,6 +24,7 @@ The tests and tools every dirtMXflight game shares. There is one copy, here. Gam
   "build": ["python3 {root}/src/build.py {offline}", "..."],   // run in build/; must make the offline file,
                                            // build/index.html (test web copy) and {web} (the repo's index.html)
   "rules_built": "src/firestore.rules",    // where the build leaves the filled-in rules (moved to build/)
+  "boards": { "prefix": "tk", "min": 15000 },   // template games only: their leaderboard names and limit (see rules_game.py)
   "prepare": ["..."],                      // optional extra steps, e.g. Sky builds Dust Devil into build/dd/
   "launchlink": { "ids": [...], "cur": "...", "save_key": "...", "remembers_map": false, "foreign_query": "?map=canyon" },
   "playnow": { "started": "cardKind === 'brief'" },   // optional: how to tell that Start worked, for a game without a race countdown
