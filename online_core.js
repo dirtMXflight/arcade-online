@@ -1,5 +1,5 @@
 /* ======================================================================
-   Shared online layer (online_core.js), core version 1.2
+   Shared online layer (online_core.js), core version 1.3
    Used by Sky Spangled (v16 and later) and Dust Devil MX (v9 and later).
    Source of truth: https://github.com/dirtMXflight/arcade-online
    ----------------------------------------------------------------------
@@ -679,6 +679,12 @@ function pickerHtml() {
 /* A game can replace any of these screen texts with its own wording (GAME.text[key]: a string of trusted
    HTML, or a function given the current pilot). A game that sets none gets exactly the defaults below. */
 const tx = (key, def, me) => { const o = GAME.text && GAME.text[key]; return typeof o === 'function' ? o(me) : typeof o === 'string' ? o : def; };
+/* The way back to the arcade, right under Play now. It copies the menu's own More games link (address, tip and
+   whether it opens a new tab), so a game without one simply doesn't show it. */
+function moreGamesHtml() {
+  const a = $('moreGames'); if (!a) return '';
+  return '<a class="go ghost" id="olMore" href="' + escapeHtml(a.href) + '"' + (a.target ? ' target="' + escapeHtml(a.target) + '" rel="noopener"' : '') + ' data-tip="' + escapeHtml(a.dataset.tip || '') + '">More games</a>';
+}
 function renderOnline(keepInputs) {
   const el = $('olBody'), msg = olMsg ? '<p class="olmsg">' + escapeHtml(olMsg) + '</p>' : '', t = GAME.term;
   if (keepInputs && el.querySelector('input')) { const m = el.querySelector('.olmsg'); if (m) m.textContent = olMsg; else el.insertAdjacentHTML('afterbegin', msg); return; }
@@ -714,7 +720,7 @@ function renderOnline(keepInputs) {
     const boards = myBoards();
     // Play now comes first: a new rider lands here after claiming a name, and kids shouldn't have to hunt for Back at the bottom
     h = '<div class="olname">' + escapeHtml(me.name) + '</div>' +
-      B('olPlay', tx('playBtn', 'Play now'), 'olplay', tx('playTip', 'Start ' + t.Playing.toLowerCase() + '. Your race times go on the Everyone leaderboard')) +
+      B('olPlay', tx('playBtn', 'Play now'), 'olplay', tx('playTip', 'Start ' + t.Playing.toLowerCase() + '. Your race times go on the Everyone leaderboard')) + moreGamesHtml() +
       '<div class="olsec">Your boards</div><ul class="oldev">' + boards.map(b => '<li>' + escapeHtml(b.name) + (b.public ? ' <i>(everyone can see)</i>' :
         ' <button class="rbtn" data-leave="' + escapeHtml(b.id) + '" type="button" data-tip="Leave this board and remove your times from it">Leave</button>') + '</li>').join('') + '</ul>' +
       B('olJoinB', 'Join a special board', 'ghost', 'Have a code from your family or friends? Join their private board') +

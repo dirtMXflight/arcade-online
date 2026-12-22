@@ -52,6 +52,8 @@ async def main():
               return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, vh: innerHeight, vw: innerWidth, text: $('olPlay').textContent, solid: s.backgroundColor }; }""")
             check(label + ': Play now is on screen without scrolling', box['top'] >= 0 and box['bottom'] <= box['vh'] and box['left'] >= 0 and box['right'] <= box['vw'], str(box))
             check(label + ': it says Play now and is a solid button', box['text'] == 'Play now' and box['solid'] not in ('rgba(0, 0, 0, 0)', 'transparent'), str(box))
+            more = await page.evaluate("() => { const a = $('olMore'), p = $('olPlay').getBoundingClientRect(), r = a && a.getBoundingClientRect(); return a && { href: a.href, next: $('olPlay').nextElementSibling === a, below: r.top >= p.bottom - 1, wide: r.right <= innerWidth && r.height >= 30, sideways: document.documentElement.scrollWidth > innerWidth }; }")
+            check(label + ': More games is right under Play now', bool(more) and more['href'] == 'https://dirtmxflight.github.io/' and more['next'] and more['below'] and more['wide'] and not more['sideways'], str(more))
             tipped = await page.get_attribute('#olPlay', 'data-tip')
             check(label + ': it has a tip that mentions the Everyone leaderboard', bool(tipped) and 'Everyone leaderboard' in tipped, str(tipped))
             if label == 'desktop':

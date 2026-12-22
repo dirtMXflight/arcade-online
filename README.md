@@ -15,7 +15,7 @@ The shared online layer for the dirtMXflight games: pilot names, the public Ever
 
 Clone this repo next to the game repo, so the default path `../../arcade-online/online_core.js` (from the game's `src/`) resolves. You can also pass `--core PATH` to the game's `build.py`. The build prints the core version and a short SHA-256, and stamps both into the HTML, so you can always tell which core a release shipped with.
 
-Both games ship core 1.2 (sha256 `eb008e406632`) as of Sky Spangled v18 and Dust Devil MX v12.
+All three games ship core 1.3 (sha256 `263114923222`) as of Sky Spangled v20, Dust Devil MX v14 and Operation Bot Nap v3.
 
 ## The rules for changing the core
 

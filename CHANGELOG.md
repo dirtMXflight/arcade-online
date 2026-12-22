@@ -1,5 +1,11 @@
 # online_core.js changelog
 
+## 1.3 (Dec 22, 2026): More games, with Sky Spangled v20, Dust Devil MX v14 and Operation Bot Nap v3
+
+- **More games sits right under Play now on the My pilot / My rider / My agent page,** so players can get back to the arcade (Launch Pad) without hunting for it. It copies the menu's own `#moreGames` link: address, tip and whether it opens a new tab. A game without that link doesn't show it.
+- Each game also moved its own More games link next to the menu's Start button.
+- No database rule change and nothing for an adapter to set. Test: `kit/t_playnow.py` checks it at 6 screen sizes.
+
 ## 1.2 (Dec 21, 2026): Play now, with Sky Spangled v18 and Dust Devil MX v12
 
 - **Play now is the first button on the My rider / My pilot page.** A new player lands on that page right after claiming a name and tapping "I wrote it down". Before, the only way back to the game was Back at the very bottom, under eight other buttons, which kids didn't find. Play now is a solid accent button right under the name: it closes the page and presses the menu's Start button, so the race starts with whatever map, vehicle and speed the menu shows. Times go to the Everyone board as always.
