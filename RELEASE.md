@@ -12,8 +12,8 @@ Zach asked for this (Dec 21, 2026). Delete each line once that game has shipped 
 ## 0. Setup (once per session, about a minute)
 
 ```sh
-cd ~   # any folder: the three repos must sit side by side
-for r in arcade-online sky-spangled dust-devil-mx; do git clone https://github.com/dirtMXflight/$r.git || git -C $r pull --ff-only; done
+cd ~   # any folder: the repos must sit side by side
+for r in arcade-online sky-spangled dust-devil-mx operation-bot-nap; do git clone https://github.com/dirtMXflight/$r.git || git -C $r pull --ff-only; done
 pip install playwright pillow    # uses /usr/bin/google-chrome; never run "playwright install" in the Claude workspace
 ```
 
@@ -22,17 +22,19 @@ Work on the branch the session names (`claude/...`), never on `main` until the d
 ## 1. Make the change
 
 - Game code lives in the game's `src/`. Keyboard play must not change unless Zach asked for it; the keyboard test catches it.
-- `online_core.js` changes happen only in arcade-online, and only land once its **both games** check is green (GitHub Actions on the arcade-online pull request runs both games' full checks against the change).
-- Database rules (`sky-spangled/src/firestore.rules.in`) don't change unless the task needs it. If it does, **stop and tell Zach why first**. Keep `kit/mockfb.js` in step with any rule change.
+- `online_core.js` changes happen only in arcade-online, and only land once its **all games** check is green (GitHub Actions on the arcade-online pull request runs every game's full checks against the change).
+- Database rules (`sky-spangled/src/firestore.rules.in`) don't change unless the task needs it. If it does, **stop and tell Zach why first**. Keep `kit/mockfb.js` in step with any rule change. Operation Bot Nap's missions 1 to 12 are already allowed, so a new mission needs no change.
 
 ## 2. Run the release check (one command)
 
 ```sh
-cd dust-devil-mx      # or sky-spangled
+cd dust-devil-mx      # or sky-spangled, or operation-bot-nap
 python3 ../arcade-online/kit/release.py --bump "New: a short line a kid would understand."
 ```
 
 It bumps the version, adds the changelog line, builds the offline file (`build/<Game> vNN.html`) and the web copy (`index.html`), runs every test in `release.json`, and prints the pass/fail table (also saved to `build/release-report.md`). A full run takes about 15 to 20 minutes. While fixing something, rerun only what failed: `--only phone,tablet`. Leave out `--bump` to recheck without bumping again. A failing test's log is in `build/logs/<id>.log`.
+
+To check two games at once, give each its own network so their test servers don't clash (`unshare -n`, then bring up `lo`).
 
 The keyboard test compares with `origin/main` (the live release). Run `git fetch origin` first.
 

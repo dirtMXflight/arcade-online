@@ -2,13 +2,16 @@
 A brand-new player claims a name, taps "I wrote it down", and lands on the rider page. Play now must be
 the first button there, on screen without scrolling at every size, and it must start a race.
 Shared by every game (moved here from both game repos).
-Usage: python3 t_playnow.py WEB_URL OFFLINE_FILE   (mockfb on :9150, web copy served on :91xx)"""
-import asyncio, os, sys
+Usage: python3 t_playnow.py WEB_URL OFFLINE_FILE [GAME_RELEASE_JSON]   (mockfb on :9150, web copy served on :91xx)
+A game that doesn't start with a race gives "playnow": {"started": "<JavaScript>"} in its release.json, true
+once the Start button has done its job (Operation Bot Nap: the mission briefing is showing)."""
+import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arcadetest import CHROME
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-first-run', '--disable-background-networking', '--disable-sync']
 SITE, OFFLINE = sys.argv[1], sys.argv[2]
+STARTED = ((json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}).get('playnow') or {}).get('started', "state === 'countdown' || state === 'race'")
 SIZES = [('desktop', 1280, 800, False), ('iPhone 14 portrait', 390, 844, True), ('iPhone 14 landscape', 844, 390, True),
          ('iPhone in the Claude app', 852, 260, True), ('small Android portrait', 360, 640, True), ('iPad mini', 768, 1024, True)]
 fails = []
@@ -56,8 +59,8 @@ async def main():
             if label == 'iPhone 14 portrait':
                 await page.screenshot(path='/tmp/playnow_phone.png')
             await tap(page, '#olPlay', mobile); await page.wait_for_timeout(500)
-            st = await page.evaluate("() => ({ hidden: $('online').hidden, state, mode })")
-            check(label + ': Play now closes the screen and starts a race', st['hidden'] and st['state'] in ('countdown', 'race'), str(st))
+            st = await page.evaluate("() => ({ hidden: $('online').hidden, state, started: !!(" + STARTED + ") })")
+            check(label + ': Play now closes the screen and starts a race', st['hidden'] and st['started'], str(st))
             check(label + ': no page errors or outside requests', not logs, str(logs))
             await ctx.close()
         # Escape still closes the rider page, and reopening My rider shows Play now again

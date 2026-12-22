@@ -8,7 +8,7 @@ The tests and tools every dirtMXflight game shares. There is one copy, here. Gam
 | `arcadetest.py` | Shared Python helpers: Chrome flags, `Checks`, `device()`, mock helpers, phone and tablet sizes, `layout_js()` (overlap, off-screen and vehicle-covered checks) and `keys_run()` (keyboard-unchanged checks) |
 | `mockfb.js` | Local stand-in for Firebase Auth and Firestore. It mirrors `sky-spangled/src/firestore.rules.in` in JavaScript and counts document lookups. Keep it in step with the rules |
 | `t_redteam_shared.py` | Hacked-client checks on the shared paths (pilots, names, keys, links, pairing, private records, memberships, boards, config). Uses only `online_core.js`, so it runs against any game |
-| `t_playnow.py` | Play now is the first button on My pilot / My rider (core 1.2) |
+| `t_playnow.py` | Play now is the first button on My pilot / My rider / My agent (core 1.2) |
 | `t_launchlink.py` | Launch Pad's `?map=` links and the More games link |
 
 ## release.json (one per game, at the repo root)
@@ -24,6 +24,7 @@ The tests and tools every dirtMXflight game shares. There is one copy, here. Gam
   "rules_built": "src/firestore.rules",    // where the build leaves the filled-in rules (moved to build/)
   "prepare": ["..."],                      // optional extra steps, e.g. Sky builds Dust Devil into build/dd/
   "launchlink": { "ids": [...], "cur": "...", "save_key": "...", "remembers_map": false, "foreign_query": "?map=canyon" },
+  "playnow": { "started": "cardKind === 'brief'" },   // optional: how to tell that Start worked, for a game without a race countdown
   "tests": [ {"id": "race", "group": "Game", "label": "...", "cmd": "python3 tests/t_race.py"}, ... ]
 }
 ```
