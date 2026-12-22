@@ -1,0 +1,33 @@
+{
+  "name": "%%NAME%%",
+  "slug": "%%SLUG%%",
+  "version_file": "src/g1_info.js",
+  "offline": "%%NAME%% {v}.html",
+  "build": [
+    "python3 {root}/src/build.py {offline}",
+    "python3 {root}/src/build.py {build}/index.html --online --rules {rules_in}",
+    "cp -r {root}/manifest.webmanifest {root}/icons {build}/",
+    "python3 {root}/src/build.py {web} --online"
+  ],
+  "rules_built": "src/firestore.rules",
+  "boards": { "prefix": "%%PREFIX%%", "min": %%MIN%% },
+  "launchlink": {
+    "ids": ["one", "two"],
+    "cur": "curMap",
+    "save_key": "%%ID%%.v1",
+    "remembers_map": true,
+    "foreign_query": "?map=canyon"
+  },
+  "playnow": { "started": "state === 'play'" },
+  "tests": [
+    {"id": "game", "group": "Game", "label": "The game's own rules", "cmd": "python3 tests/t_game.py"},
+    {"id": "keys", "group": "Game", "label": "Keyboard play unchanged since the last release", "cmd": "python3 tests/t_keys.py {old} {new}", "needs_baseline": true},
+    {"id": "shell", "group": "Game", "label": "Menu, pause, results, saves and sound", "cmd": "python3 {kit}/t_shell.py {game_json} {offline}"},
+    {"id": "layout", "group": "Layout", "label": "Phones, tablets and laptops", "cmd": "python3 {kit}/t_shell_layout.py {game_json} {offline} {web_url}"},
+    {"id": "online", "group": "Online", "label": "Names, leaderboards, offline queue, delete, moderator", "cmd": "python3 {kit}/t_shell_online.py {game_json}"},
+    {"id": "playnow", "group": "Online", "label": "Play now first on My %%TERM%%", "cmd": "python3 {kit}/t_playnow.py {web_url} {offline} {game_json}"},
+    {"id": "launchlink", "group": "Online", "label": "Launch Pad ?map= and More games", "cmd": "python3 {kit}/t_launchlink.py {game_json} {offline} {web_url}"},
+    {"id": "redteam", "group": "Red team", "label": "Hacked client: this game's leaderboards", "cmd": "python3 {kit}/t_shell_redteam.py {game_json}"},
+    {"id": "redteam_shared", "group": "Red team", "label": "Hacked client: shared backend paths", "cmd": "python3 {kit}/t_redteam_shared.py"}
+  ]
+}

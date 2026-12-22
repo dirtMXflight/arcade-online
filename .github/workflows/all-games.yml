@@ -44,3 +44,37 @@ jobs:
           path: |
             ${{ matrix.game }}/build/logs/
             ${{ matrix.game }}/build/release-report.md
+
+  # The starter template: make two sample games from it (points on a flat canvas, time in 3D) and run every check on them.
+  template:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { slug: sample-hop, args: '"Sample Hop" --prefix zh --score points --term hopper' }
+          - { slug: sample-kart, args: '"Sample Kart" --prefix zk --score time --3d' }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: arcade-online }
+      - name: Clone the rules, fonts and three.js (from the games' main branches)
+        run: for r in sky-spangled operation-bot-nap; do git clone -q --depth 1 https://github.com/dirtMXflight/$r.git $r; done
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install Playwright (uses the runner's Chrome)
+        run: |
+          pip install playwright pillow brotli
+          if [ ! -x /usr/bin/google-chrome ]; then python -m playwright install --with-deps chromium; fi
+      - name: Make a game from the template
+        run: python3 arcade-online/new_game.py ${{ matrix.args }}
+      - name: Release check on the new game
+        working-directory: ${{ matrix.slug }}
+        run: git init -q && python3 ../arcade-online/kit/release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs-${{ matrix.slug }}
+          path: |
+            ${{ matrix.slug }}/build/logs/
+            ${{ matrix.slug }}/build/release-report.md

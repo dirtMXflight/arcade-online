@@ -65,16 +65,19 @@ async def main():
                 await ctx.close()
             check(f'{label}: unknown or hostile ?map= values ignored, no errors', not hostile, hostile)
 
-        # the saved favorite map is not changed by a link (Sky remembers the last map; Dust Devil always starts on the first track)
-        ctx, page, errs, _ = await open_(br, 'file://' + OFFLINE, offline=True)
-        await page.evaluate(f"localStorage.setItem('{SAVE_KEY}', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('{SAVE_KEY}') || '{{}}'), {{ map: '{IDS[2]}' }})))")
-        await page.goto('file://' + OFFLINE + '?map=' + IDS[1]); await page.wait_for_timeout(1500)
-        got = await page.evaluate(CUR); saved = await page.evaluate(f"JSON.parse(localStorage.getItem('{SAVE_KEY}') || '{{}}').map")
-        check('link opens its map but leaves the saved favorite alone', got == IDS[1] and saved == IDS[2], (got, saved))
-        await page.goto('file://' + OFFLINE); await page.wait_for_timeout(1500)
-        got2 = await page.evaluate(CUR)
-        check('without a link the game opens as before' + (' (last map played)' if REMEMBERS else ' (first map)'), got2 == (IDS[2] if REMEMBERS else IDS[0]), got2)
-        await ctx.close()
+        # the saved favorite map is not changed by a link (Sky remembers the last map; Dust Devil always starts on the first track).
+        # A game with one map has no favorite to keep.
+        if len(IDS) > 1:
+            FAV, LINKED = (IDS[2], IDS[1]) if len(IDS) > 2 else (IDS[1], IDS[0])
+            ctx, page, errs, _ = await open_(br, 'file://' + OFFLINE, offline=True)
+            await page.evaluate(f"localStorage.setItem('{SAVE_KEY}', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('{SAVE_KEY}') || '{{}}'), {{ map: '{FAV}' }})))")
+            await page.goto('file://' + OFFLINE + '?map=' + LINKED); await page.wait_for_timeout(1500)
+            got = await page.evaluate(CUR); saved = await page.evaluate(f"JSON.parse(localStorage.getItem('{SAVE_KEY}') || '{{}}').map")
+            check('link opens its map but leaves the saved favorite alone', got == LINKED and saved == FAV, (got, saved))
+            await page.goto('file://' + OFFLINE); await page.wait_for_timeout(1500)
+            got2 = await page.evaluate(CUR)
+            check('without a link the game opens as before' + (' (last map played)' if REMEMBERS else ' (first map)'), got2 == (FAV if REMEMBERS else IDS[0]), got2)
+            await ctx.close()
 
         # ---- More games link ----
         ctx, page, errs, reqs = await open_(br, 'file://' + OFFLINE, offline=True)

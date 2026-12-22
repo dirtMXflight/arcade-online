@@ -24,6 +24,8 @@ The game describes itself in release.json at its repo root (see kit/README.md fo
 import argparse, hashlib, json, os, re, shlex, shutil, signal, socket, subprocess, sys, time, urllib.request
 
 KIT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, KIT)
+from rules_game import add_game
 ARCADE = os.path.dirname(KIT)
 MOCK_PORT, WEB_PORT = 9150, 9160
 # one check per line: 'PASS name' / 'FAIL name', or 'PASS: ...' from a game's own self-test (not 'FAILS: [...]' summaries)
@@ -165,6 +167,17 @@ def main():
     if ok:
         rb = os.path.join(root, cfg['rules_built'])
         if os.path.abspath(rb) != os.path.join(build, 'firestore.rules'): shutil.move(rb, os.path.join(build, 'firestore.rules'))
+        # a starter-template game: add its boards to the TEST rules, so they can be tested before the live rules change
+        if cfg.get('boards'):
+            built = os.path.join(build, 'firestore.rules')
+            with open(built, encoding='utf-8') as f: before_add = f.read()
+            try:
+                after_add = add_game(before_add, cfg['name'], cfg['boards'])
+                with open(built, 'w', encoding='utf-8') as f: f.write(after_add)
+                rows.append(('Build', 'Leaderboard rules', 'PASS' if after_add == before_add else 'WARN', '', '', 0,
+                             '' if after_add == before_add else 'tested with rules that are not in sky-spangled yet, so leaderboards will not work live: see NEW-GAME.md, "Database rules"'))
+            except ValueError as e:
+                ok = False; rows.append(('Build', 'Leaderboard rules', 'FAIL', '', '', 0, str(e)))
         for step in cfg.get('prepare', []):
             code, out = sh(step.format(**q), build, env, 600, os.path.join(build, 'logs', 'prepare.log'))
             if code: ok = False; rows.append(('Build', 'Extra test files', 'FAIL', '', '', 0, f'{step}: see build/logs/prepare.log'))

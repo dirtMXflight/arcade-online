@@ -9,7 +9,9 @@
    RULES is the built rules file (sky-spangled/src/firestore.rules.in with the pilot-name pattern
    filled in by a game's build.py); the pilot-name pattern is read from it. kit/release.py sets it.
    This is the only copy: both games' tests use it from arcade-online/kit.
-   Keep this mirror in step with sky-spangled/src/firestore.rules.in whenever either one changes. */
+   Keep this mirror in step with sky-spangled/src/firestore.rules.in whenever either one changes.
+   Games made from the starter template need no mirror here: their boards all have one shape, and the
+   prefix and limit are read from the rules file (see SLOT_GAMES below and kit/rules_game.py). */
 const http = require('http');
 const PORT = +process.argv[2] || 9150;
 const PROJECT = 'demo-sky';
@@ -76,7 +78,14 @@ const BN_TIMES = /^bn_m([1-9]|1[0-2])_(spy|soldier|special)_(keys|touch)$/, BN_M
 const ddVehicle = v => isStr(v) && ['bike', 'quad', 'buggy', 'truck', 'ufo', 'car'].includes(v);
 
 // the pilot-name pattern, read from the built rules file so the mock and the real rules can't drift apart
-const NAME_RULE = new RegExp(require('fs').readFileSync(process.env.RULES || require('path').join(process.cwd(), 'build', 'firestore.rules'), 'utf8').match(/d\.name\.matches\('([^']+)'\)/)[1]);
+const RULES_TEXT = require('fs').readFileSync(process.env.RULES || require('path').join(process.cwd(), 'build', 'firestore.rules'), 'utf8');
+const NAME_RULE = new RegExp(RULES_TEXT.match(/d\.name\.matches\('([^']+)'\)/)[1]);
+// Starter-template games (kit/rules_game.py writes their rules): every board pattern and limit comes from the
+// rules text itself, so a game whose rules aren't there is refused here exactly as it would be live.
+const SLOT_GAMES = [...RULES_TEXT.matchAll(/function is([A-Z][a-z]{1,3})Times\(coll\) \{ return coll\.matches\('(\^[a-z]{2,4}_m\(\[1-9\]\|1\[0-2\]\)_l\[1-3\]_\(keys\|touch\)\$)'\); \}/g)].map(m => {
+  const low = new RegExp('function ' + m[1].toLowerCase() + 'TimeOk\\([^]*?d\\.t >= (\\d+) && d\\.t <= (\\d+)').exec(RULES_TEXT);
+  return { re: new RegExp(m[2]), min: +low[1], max: +low[2] };
+});
 function evalRule(op, path, resource, rdata, c) {
   const segs = path.split('/');
   const uid = c.uid, signed = !!uid, isMod = uid === MODUID;
@@ -233,6 +242,17 @@ function evalRule(op, path, resource, rdata, c) {
       if (!(boardOk(b) && linked(p))) return false;
       const d = rdata, pl = c.get(PP(p)), mem = c.get(MP(b, p));
       const ok = hasOnly(d, ['n', 'g', 't', 'd', 'v']) && d.n === pl.name && d.g === pl.gid && mem.g === pl.gid && isInt(d.t) && iv(d.t) >= BN_MIN && iv(d.t) <= 3600000 &&
+        isDate(d.d) && isInt(d.v);
+      if (op === 'create') return ok;
+      return ok && (iv(d.t) < iv(resource.t) || resource.g !== d.g);
+    }
+    const slot = segs.length === 4 && SLOT_GAMES.find(g => g.re.test(coll));
+    if (slot) {   // a starter-template game (its own separate match in the rules)
+      if (read) return boardOk(b) || isMod;
+      if (op === 'delete') return isMod || (signed && linked(p));
+      if (!(boardOk(b) && linked(p))) return false;
+      const d = rdata, pl = c.get(PP(p)), mem = c.get(MP(b, p));
+      const ok = hasOnly(d, ['n', 'g', 't', 'd', 'v']) && d.n === pl.name && d.g === pl.gid && mem.g === pl.gid && isInt(d.t) && iv(d.t) >= slot.min && iv(d.t) <= slot.max &&
         isDate(d.d) && isInt(d.v);
       if (op === 'create') return ok;
       return ok && (iv(d.t) < iv(resource.t) || resource.g !== d.g);
