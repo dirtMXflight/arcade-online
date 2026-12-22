@@ -71,6 +71,8 @@ const DD_MIN = { pine: { regular: 45000, fast: 33000, mega: 25000 }, gulch: { re
   country: { regular: 132000, fast: 91000, mega: 67000 }, town: { regular: 45000, fast: 30000, mega: 23000 } };
 const DD_TIMES = /^dd_(pine|gulch|arena|country|town)_(regular|fast|mega)_(keys|touch)$/;
 const DD_TRACKS = ['pine', 'gulch', 'arena', 'country', 'town'], DD_SPEEDS = ['regular', 'fast', 'mega'];
+// Operation Bot Nap (isBnTimes, bnTimeOk in the rules)
+const BN_TIMES = /^bn_m([1-9]|1[0-2])_(spy|soldier|special)_(keys|touch)$/, BN_MIN = 15000;
 const ddVehicle = v => isStr(v) && ['bike', 'quad', 'buggy', 'truck', 'ufo', 'car'].includes(v);
 
 // the pilot-name pattern, read from the built rules file so the mock and the real rules can't drift apart
@@ -222,6 +224,16 @@ function evalRule(op, path, resource, rdata, c) {
       const d = rdata, pl = c.get(PP(p)), mem = c.get(MP(b, p)), [, trk, sp] = coll.split('_');
       const ok = hasOnly(d, ['n', 'g', 't', 'pl', 'd', 'v']) && d.n === pl.name && d.g === pl.gid && mem.g === pl.gid && isInt(d.t) && iv(d.t) >= DD_MIN[trk][sp] &&
         iv(d.t) <= 3600000 && ddVehicle(d.pl) && isDate(d.d) && isInt(d.v);
+      if (op === 'create') return ok;
+      return ok && (iv(d.t) < iv(resource.t) || resource.g !== d.g);
+    }
+    if (BN_TIMES.test(coll) && segs.length === 4) {   // Operation Bot Nap times (the third separate match in the rules)
+      if (read) return boardOk(b) || isMod;
+      if (op === 'delete') return isMod || (signed && linked(p));
+      if (!(boardOk(b) && linked(p))) return false;
+      const d = rdata, pl = c.get(PP(p)), mem = c.get(MP(b, p));
+      const ok = hasOnly(d, ['n', 'g', 't', 'd', 'v']) && d.n === pl.name && d.g === pl.gid && mem.g === pl.gid && isInt(d.t) && iv(d.t) >= BN_MIN && iv(d.t) <= 3600000 &&
+        isDate(d.d) && isInt(d.v);
       if (op === 'create') return ok;
       return ok && (iv(d.t) < iv(resource.t) || resource.g !== d.g);
     }
